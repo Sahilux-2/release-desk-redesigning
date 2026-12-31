@@ -1,4 +1,4 @@
-export const statuses = ['Pending review', 'Approved', 'Draft', 'Changes requested'] as const;
+export const statuses = ['Review pending', 'Approved', 'Draft', 'Changes requested'] as const;
 
 export type Status = (typeof statuses)[number];
 export type Decision = Extract<Status, 'Approved' | 'Changes requested'>;
@@ -39,7 +39,7 @@ export const releases: Release[] = [
     description: 'Send saved reports to teammates on a weekly schedule.',
     context: 'Workspace admins can pick a report, add workspace members as recipients, and choose a weekly send time. The review covers the schedule form and how it communicates the time zone before a schedule is saved.',
     priority: 'High',
-    status: 'Pending review',
+    status: 'Review pending',
     reviewDate: '2027-01-12',
     preview: {
       title: 'New report schedule',
@@ -116,7 +116,7 @@ export const releases: Release[] = [
     description: 'Group incident notifications into a daily or weekly digest.',
     context: 'Team members can change how often they receive routine incident summaries. Urgent alerts still arrive immediately. The review covers the labels for notification frequency.',
     priority: 'High',
-    status: 'Pending review',
+    status: 'Review pending',
     reviewDate: '2027-01-18',
     preview: {
       title: 'Incident notifications',
@@ -192,7 +192,7 @@ export const releases: Release[] = [
     description: 'Remind billing contacts before a saved card expires.',
     context: 'A workspace billing contact receives a reminder 30 days before the card on file expires. This review covers the message content and the destination for updating the card.',
     priority: 'Medium',
-    status: 'Pending review',
+    status: 'Review pending',
     reviewDate: '2027-01-22',
     preview: {
       title: 'Payment method reminder',

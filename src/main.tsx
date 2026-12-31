@@ -105,13 +105,22 @@ function App() {
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                   />
-                  <label>
-                    Status
-                    <select value={filter} onChange={(event) => setFilter(event.target.value)}>
-                      <option value="">All statuses</option>
-                      {statuses.map((status) => <option key={status}>{status}</option>)}
-                    </select>
-                  </label>
+                  <div className="filter-chips" role="group" aria-label="Filter by status">
+                    {statuses.map((status) => {
+                      const active = filter === status;
+                      return (
+                        <button
+                          key={status}
+                          type="button"
+                          className="filter-chip"
+                          aria-pressed={active}
+                          onClick={() => setFilter(active ? '' : status)}
+                        >
+                          {status}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
                 {visibleReleases.length ? (
                   <ul className="release-list">
