@@ -98,15 +98,13 @@ function App() {
               </section>
               <section className="panel list-panel" aria-label="Releases">
                 <div className="filters">
-                  <label>
-                    Search releases
-                    <input
-                      type="search"
-                      placeholder="Search by title, owner or area"
-                      value={search}
-                      onChange={(event) => setSearch(event.target.value)}
-                    />
-                  </label>
+                  <input
+                    type="search"
+                    aria-label="Search releases"
+                    placeholder="Search releases by title, owner, area or ID"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                  />
                   <label>
                     Status
                     <select value={filter} onChange={(event) => setFilter(event.target.value)}>
