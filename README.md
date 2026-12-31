@@ -34,3 +34,22 @@ git push -u origin main
 ```
 
 The app and its fictional data are provided for candidates to modify and deploy for the assignment.
+
+## Identified problems (Release overview screen)
+
+- [ ] The Release ID is used to reference/pick the particular release, why not search by that? And why not in the releases list item?
+- [ ] Why not the top priority releases shown up-top?
+- [ ] When picked any status filter, then why show the status in release list item of that status too?
+- [ ] Why filter just by status? Why not filter by priority as well?
+- [ ] In release list items is says, “Review Jan 13, 2027”. Does not clarify if it’s the start date of the release or deadline?
+- [ ] Why isn’t the entire list item clickable?
+- [ ] There can be 20+ release list items, each being at different state. Currently all are just randomly placed, can make it tough for the owner or reviewer to look through and pick a release they want, especially in long releases and want to be quick.
+- [ ] The long list item is taking unnecessary negative space, and leading to long scrolls, can make them in columns of 2.
+- [ ] Why not add a total card? Reviewer would know at a glance how many releases are in pipeline.
+- [ ] The wording “Pending review”, shouldn’t it be “Review pending”.
+- [ ] Why a dropdown for status filter? Why not filter chips shown upfront, would reduce additional taps. Quicker & more efficient for the reviewer. And no eye moving through ends of the viewport.
+- [ ] There can be releases that are High Priority but are approved. So they don’t require any review or changes.
+- [ ] There can be Low Priority releases that need either review or changes.
+- [ ] So positioning of these releases in the dashboard needs to be taken care of accordingly.
+- [ ] Why not the approved release card text in green?
+
