@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import { releases, statuses } from './releases';
 import type { Decision, Release, Status } from './releases';
 import { currentStatus, recordReview, resetReviews, useReviews } from './reviews';
+import searchIcon from './assets/search.svg';
 import './styles.css';
 
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
@@ -98,13 +99,16 @@ function App() {
               </section>
               <section className="panel list-panel" aria-label="Releases">
                 <div className="filters">
-                  <input
-                    type="search"
-                    aria-label="Search releases"
-                    placeholder="Search releases by title, owner, area or ID"
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                  />
+                  <div className="search-bar">
+                    <img src={searchIcon} alt="" width={24} height={24} className="search-icon" />
+                    <input
+                      type="search"
+                      aria-label="Search releases"
+                      placeholder="Search releases by title, owner, area or ID"
+                      value={search}
+                      onChange={(event) => setSearch(event.target.value)}
+                    />
+                  </div>
                   <div className="filter-chips" role="group" aria-label="Filter by status">
                     {statuses.map((status) => {
                       const active = filter === status;
@@ -113,6 +117,7 @@ function App() {
                           key={status}
                           type="button"
                           className="filter-chip"
+                          data-status={status}
                           aria-pressed={active}
                           onClick={() => setFilter(active ? '' : status)}
                         >
@@ -138,7 +143,7 @@ function App() {
                           </div>
                           <div className="row-badges">
                             <span className="badge priority" data-priority={item.priority}>{item.priority} priority</span>
-                            <StatusBadge status={currentStatus(item, reviews)} />
+                            {filter === '' && <StatusBadge status={currentStatus(item, reviews)} />}
                           </div>
                         </a>
                       </li>

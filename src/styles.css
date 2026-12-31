@@ -15,6 +15,14 @@
 }
 
 * { box-sizing: border-box; }
+html, body {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
 body { margin: 0; }
 a { color: var(--link); }
 h1, h2, p, figure, dl, dd { margin: 0; }
@@ -114,13 +122,77 @@ button { cursor: pointer; }
 }
 
 .filter-chip[aria-pressed="true"] {
-  box-shadow: 0px 4px 7px 0px #0805210d, 0px 0.8px 0.9px 0px #08052133, 0px 0px 0px 2px var(--line);
-  color: #16263d;
   font-weight: 700;
 }
 
+.filter-chip[aria-pressed="true"][data-status="Review pending"] {
+  box-shadow: 0px 4px 7px 0px #1105210d, 0px 0.8px 0.9px 0px #11052133, 0px 0px 0px 2px #eae3f2;
+  color: #420099;
+}
+
+.filter-chip[aria-pressed="true"][data-status="Approved"] {
+  box-shadow: 0px 4px 7px 0px #05210f0d, 0px 0.8px 0.9px 0px #05210f33, 0px 0px 0px 2px #e3f2e8;
+  color: #008631;
+}
+
+.filter-chip[aria-pressed="true"][data-status="Draft"] {
+  box-shadow: 0px 4px 7px 0px #0805210d, 0px 0.8px 0.9px 0px #08052133, 0px 0px 0px 2px #e3e9f2;
+  color: #16263d;
+}
+
+.filter-chip[aria-pressed="true"][data-status="Changes requested"] {
+  box-shadow: 0px 4px 7px 0px #211a050d, 0px 0.8px 0.9px 0px #211a0533, 0px 0px 0px 2px #f2eee3;
+  color: #967000;
+}
+
 .filters label, .review-form label { display: block; font-size: 16px; font-weight: 700; }
-.filters input, .filters select, .review-form textarea {
+.search-bar {
+  align-items: center;
+  background: #ffffff;
+  border-radius: 2222px;
+  box-shadow: 0px 0px 0px 1px var(--line);
+  display: flex;
+  overflow: hidden;
+  padding: 12px 16px 11px 14px;
+  width: 100%;
+}
+
+.search-bar:active,
+.search-bar:focus-within {
+  box-shadow: 0px 0px 0.4px 0.7px #d1d7e1, 0px 0px 0px 2px var(--line);
+}
+
+.search-icon {
+  flex: 0 0 auto;
+  height: 24px;
+  width: 24px;
+}
+
+.search-bar input {
+  background: transparent;
+  border: 0;
+  color: #16263d;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  line-height: normal;
+  min-width: 0;
+  outline: none;
+  padding: 0;
+  width: 100%;
+}
+
+.search-bar input::placeholder {
+  color: #344b69;
+  opacity: 1;
+}
+
+.search-bar:active input::placeholder,
+.search-bar:focus-within input::placeholder {
+  color: transparent;
+}
+
+.filters select, .review-form textarea {
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -129,11 +201,6 @@ button { cursor: pointer; }
   min-height: 42px;
   padding: 7px 9px;
   width: 100%;
-}
-
-.filters input::placeholder {
-  color: var(--muted);
-  opacity: 1;
 }
 
 .release-list, .comments { list-style: none; margin: 0; padding: 0; }
