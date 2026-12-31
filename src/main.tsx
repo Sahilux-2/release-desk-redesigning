@@ -85,6 +85,10 @@ function App() {
                 <p>Track upcoming product changes and review decisions.</p>
               </div>
               <section className="summary" aria-label="Release counts">
+                <div className="panel stat">
+                  <span>Total releases</span>
+                  <strong>{releases.length}</strong>
+                </div>
                 {statuses.map((status) => (
                   <div className="panel stat" key={status}>
                     <span>{status}</span>
@@ -111,9 +115,6 @@ function App() {
                     </select>
                   </label>
                 </div>
-                <p className="result-count" role="status">
-                  {visibleReleases.length} of {releases.length} releases
-                </p>
                 {visibleReleases.length ? (
                   <ul className="release-list">
                     {visibleReleases.map((item) => (
