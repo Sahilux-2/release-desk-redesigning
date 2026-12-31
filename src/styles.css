@@ -105,23 +105,29 @@ button { cursor: pointer; }
 }
 
 .release-list, .comments { list-style: none; margin: 0; padding: 0; }
-.release-list { display: grid; gap: 7px; }
-.release-row {
+.release-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.release-row { display: block; min-width: 0; }
+.release-card {
   background: #ffffff;
   border: 1px solid var(--line);
   border-radius: 5px;
+  color: inherit;
   display: flex;
+  align-items: flex-start;
   gap: 12px;
+  height: 100%;
   justify-content: space-between;
-  padding: 9px 10px;
+  padding: 12px;
+  text-decoration: none;
 }
 
-.release-link { font-size: 16px; font-weight: 700; text-underline-offset: 2px; }
+.release-card > div:first-child { min-width: 0; }
+.release-link { color: var(--link); display: block; font-size: 16px; font-weight: 700; text-decoration: none; }
 .description { color: #344b69; font-size: 12px; margin-top: 2px; }
 .row-meta { color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 12px; margin-top: 6px; }
 .row-meta span { background: #ffffff; border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; }
 .row-badges { align-items: flex-start; display: flex; flex-wrap: wrap; gap: 5px; }
-.release-row .row-badges { flex: 0 0 auto; justify-content: flex-end; }
+.release-card .row-badges { flex: 0 0 auto; justify-content: flex-end; }
 .badge { border: 1px solid var(--line); border-radius: 12px; display: inline-block; font-size: 12px; padding: 2px 7px; }
 .badge[data-status="Pending review"] { background: #ede8ff; color: #49347e; }
 .badge[data-status="Approved"] { background: #e2f4e5; color: #205a32; }
@@ -166,8 +172,7 @@ button { cursor: pointer; }
 .comments p { font-size: 16px; margin-top: 4px; overflow-wrap: anywhere; white-space: pre-wrap; }
 
 @media (max-width: 850px) {
-  .release-row { flex-direction: column; gap: 7px; }
-  .release-row .row-badges { justify-content: flex-start; }
+  .release-list { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 690px) {

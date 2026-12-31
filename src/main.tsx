@@ -119,19 +119,21 @@ function App() {
                   <ul className="release-list">
                     {visibleReleases.map((item) => (
                       <li className="release-row" key={item.id}>
-                        <div>
-                          <a className="release-link" href={`#/releases/${item.id}`}>{item.title}</a>
-                          <p className="description">{item.description}</p>
-                          <div className="row-meta">
-                            <span>{item.owner}</span>
-                            <span>{item.area}</span>
-                            <span>Review <DateLabel date={item.reviewDate} /></span>
+                        <a className="release-card" href={`#/releases/${item.id}`}>
+                          <div>
+                            <span className="release-link">{item.title}</span>
+                            <p className="description">{item.description}</p>
+                            <div className="row-meta">
+                              <span>{item.owner}</span>
+                              <span>{item.area}</span>
+                              <span>Review <DateLabel date={item.reviewDate} /></span>
+                            </div>
                           </div>
-                        </div>
-                        <div className="row-badges">
-                          <span className="badge priority" data-priority={item.priority}>{item.priority} priority</span>
-                          <StatusBadge status={currentStatus(item, reviews)} />
-                        </div>
+                          <div className="row-badges">
+                            <span className="badge priority" data-priority={item.priority}>{item.priority} priority</span>
+                            <StatusBadge status={currentStatus(item, reviews)} />
+                          </div>
+                        </a>
                       </li>
                     ))}
                   </ul>
