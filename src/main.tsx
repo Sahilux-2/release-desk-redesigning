@@ -12,6 +12,25 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 
+const dueDateFormatter = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+function formatDueDate(date: string) {
+  const parts = dueDateFormatter.formatToParts(new Date(date));
+  const day = parts.find((p) => p.type === 'day')?.value ?? '';
+  const month = parts.find((p) => p.type === 'month')?.value ?? '';
+  const year = parts.find((p) => p.type === 'year')?.value ?? '';
+  return `${day} ${month}, ${year}`;
+}
+
+function DueDateLabel({ date }: { date: string }) {
+  return <time dateTime={date}>{formatDueDate(date)}</time>;
+}
+
 const statusOrder: Record<Status, number> = {
   'Review pending': 0,
   'Changes requested': 1,
@@ -53,7 +72,9 @@ function App() {
   const visibleReleases = releases
     .filter((item) => {
       const matchesStatus = filter === '' || currentStatus(item, reviews) === filter;
-      const text = [item.title, item.id, item.owner, item.area, item.description].join(' ').toLowerCase();
+      const text = [item.title, item.id, item.id.replace('-', ' '), item.owner, item.area, item.description]
+        .join(' ')
+        .toLowerCase();
       return matchesStatus && text.includes(query);
     })
     .sort((a, b) => statusOrder[currentStatus(a, reviews)] - statusOrder[currentStatus(b, reviews)]);
@@ -76,8 +97,10 @@ function App() {
   return (
     <>
       <header className="topbar">
-        <a className="brand" href="#/">Release Desk</a>
-        <button type="button" className="reset" onClick={resetDemo}>Reset demo data</button>
+        <div className="topbar-inner">
+          <a className="brand" href="#/">Release Desk</a>
+          <button type="button" className="reset" onClick={resetDemo}>Reset demo data</button>
+        </div>
       </header>
       <div className="layout">
         <main ref={main} className="main">
@@ -131,25 +154,36 @@ function App() {
                 </div>
                 {visibleReleases.length ? (
                   <ul className="release-list">
-                    {visibleReleases.map((item) => (
-                      <li className="release-row" key={item.id}>
-                        <a className="release-card" href={`#/releases/${item.id}`}>
-                          <div>
-                            <span className="release-link">{item.title} ({item.id})</span>
-                            <p className="description">{item.description}</p>
-                            <div className="row-meta">
-                              <span>{item.owner}</span>
-                              <span>{item.area}</span>
-                              <span>Review <DateLabel date={item.reviewDate} /></span>
+                    {visibleReleases.map((item) => {
+                      const status = currentStatus(item, reviews);
+                      return (
+                        <li className="release-row" key={item.id}>
+                          <a className="release-card" href={`#/releases/${item.id}`}>
+                            <div className="release-card-body">
+                              <div className="release-card-content">
+                                <span className="release-link">{item.title} ({item.id.replace('-', ' ')})</span>
+                                <p className="description">{item.description}</p>
+                              </div>
+                              {filter === '' && (
+                                <span className="release-status" data-status={status}>
+                                  {status}
+                                </span>
+                              )}
                             </div>
-                          </div>
-                          <div className="row-badges">
-                            <span className="badge priority" data-priority={item.priority}>{item.priority} priority</span>
-                            {filter === '' && <StatusBadge status={currentStatus(item, reviews)} />}
-                          </div>
-                        </a>
-                      </li>
-                    ))}
+                            <div className="release-card-footer">
+                              <div className="release-card-meta">
+                                <span>{item.owner}</span>
+                                <span>{item.area}</span>
+                                <span>Due <DueDateLabel date={item.reviewDate} /></span>
+                              </div>
+                              <span className="release-priority" data-priority={item.priority}>
+                                {item.priority} priority
+                              </span>
+                            </div>
+                          </a>
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : (
                   <p className="empty">No releases match your search and status filters.</p>
