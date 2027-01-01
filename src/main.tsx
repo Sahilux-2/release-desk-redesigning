@@ -7,11 +7,6 @@ import { currentStatus, recordReview, resetReviews, useReviews } from './reviews
 import searchIcon from './assets/search.svg';
 import './styles.css';
 
-const dateFormatter = new Intl.DateTimeFormat('en-US', {
-  dateStyle: 'medium',
-  timeZone: 'UTC',
-});
-
 const dueDateFormatter = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
   month: 'short',
@@ -37,10 +32,6 @@ const statusOrder: Record<Status, number> = {
   Draft: 2,
   Approved: 3,
 };
-
-function DateLabel({ date }: { date: string }) {
-  return <time dateTime={date}>{dateFormatter.format(new Date(date))}</time>;
-}
 
 function StatusBadge({ status }: { status: Status }) {
   return <span className="badge" data-status={status}>{status}</span>;
@@ -235,80 +226,87 @@ function ReleaseDetail({ release }: { release: Release }) {
   return (
     <>
       <a className="back-link" href="#/">← Back to releases</a>
-      <header className="panel page-heading detail-heading">
-        <p className="release-id">{release.id}</p>
-        <h1 tabIndex={-1}>{release.title}</h1>
-        <p>{release.description}</p>
+      <header className="page-heading detail-heading">
         <div className="row-badges">
           <StatusBadge status={currentStatus(release, reviews)} />
           <span className="badge priority" data-priority={release.priority}>{release.priority} priority</span>
         </div>
+        <h1 tabIndex={-1}>{release.title} ({release.id.replace('-', ' ')})</h1>
+        <p>{release.description}</p>
       </header>
       <div className="detail-grid">
         <div className="detail-column">
           <section className="panel detail-panel">
             <h2>Release context</h2>
-            <p>{release.context}</p>
-            <dl className="details">
-              <div><dt>Owner</dt><dd>{release.owner}</dd></div>
-              <div><dt>Product area</dt><dd>{release.area}</dd></div>
-              <div><dt>Review date</dt><dd><DateLabel date={release.reviewDate} /></dd></div>
-            </dl>
+            <div className="detail-panel-body">
+              <p className="detail-context">{release.context}</p>
+              <dl className="details">
+                <div><dt>Owner</dt><dd>{release.owner}</dd></div>
+                <div><dt>Product area</dt><dd>{release.area}</dd></div>
+                <div><dt>Due date</dt><dd><DueDateLabel date={release.reviewDate} /></dd></div>
+              </dl>
+            </div>
           </section>
           <section className="panel detail-panel">
             <h2>Proposed change preview</h2>
-            <figure className="preview">
-              <figcaption>{release.preview.title}</figcaption>
-              <dl className="preview-rows">
-                {release.preview.rows.map(([label, value]) => (
-                  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-                ))}
-              </dl>
-              <span className="preview-action">{release.preview.action}</span>
-            </figure>
+            <div className="detail-panel-body">
+              <figure className="preview">
+                <figcaption>{release.preview.title}</figcaption>
+                <dl className="preview-rows">
+                  {release.preview.rows.map(([label, value]) => (
+                    <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                  ))}
+                </dl>
+                <span className="preview-action">{release.preview.action}</span>
+              </figure>
+            </div>
           </section>
         </div>
         <div className="detail-column">
           <section className="panel detail-panel">
             <h2>Review release</h2>
-            <form className="review-form" onSubmit={submitReview}>
-              <label htmlFor="review-comment">Review comment</label>
-              <textarea
-                id="review-comment"
-                ref={commentInput}
-                rows={4}
-                maxLength={1000}
-                value={comment}
-                onChange={(event) => {
-                  setComment(event.target.value);
-                  if (event.target.value.trim()) setError('');
-                }}
-                aria-invalid={error ? true : undefined}
-                aria-describedby={error ? 'comment-hint comment-error' : 'comment-hint'}
-              />
-              <p id="comment-hint">A comment is required when requesting changes.</p>
-              {error && <p id="comment-error" role="alert">{error}</p>}
-              <div className="review-buttons">
-                <button className="approve" type="submit" value="Approved">Approve</button>
-                <button className="changes" type="submit" value="Changes requested">Request changes</button>
-              </div>
-              <p className="notice" role="status">{notice}</p>
-            </form>
+            <div className="detail-panel-body">
+              <form className="review-form" onSubmit={submitReview}>
+                <label htmlFor="review-comment">Review comment</label>
+                <textarea
+                  id="review-comment"
+                  ref={commentInput}
+                  rows={4}
+                  maxLength={1000}
+                  value={comment}
+                  onChange={(event) => {
+                    setComment(event.target.value);
+                    if (event.target.value.trim()) setError('');
+                  }}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? 'comment-hint comment-error' : 'comment-hint'}
+                />
+                <p id="comment-hint">A comment is required when requesting changes.</p>
+                {error && <p id="comment-error" role="alert">{error}</p>}
+                <div className="review-buttons">
+                  <button className="approve" type="submit" value="Approved">Approve</button>
+                  <button className="changes" type="submit" value="Changes requested">Request changes</button>
+                </div>
+                <p className="notice" role="status">{notice}</p>
+              </form>
+            </div>
           </section>
           <section className="panel detail-panel">
             <h2>Review comments</h2>
-            <ol className="comments">
-              {[...release.comments, ...reviewHistory].map((entry, index) => (
-                <li key={index}>
-                  <div className="comment-meta">
-                    <strong>{entry.author}</strong>
-                    <DateLabel date={entry.date} />
-                  </div>
-                  {entry.decision && <StatusBadge status={entry.decision} />}
-                  {entry.text && <p>{entry.text}</p>}
-                </li>
-              ))}
-            </ol>
+            <div className="detail-panel-body">
+              <ol className="comments">
+                {[...release.comments, ...reviewHistory].map((entry, index) => (
+                  <li key={index}>
+                    <div className="comment-meta">
+                      <strong>{entry.author}</strong>
+                      <DueDateLabel date={entry.date} />
+                    </div>
+                    {entry.decision && <StatusBadge status={entry.decision} />}
+                    {entry.text && <p>{entry.text}</p>}
+                  </li>
+                ))}
+              </ol>
+            </div>
           </section>
         </div>
       </div>
