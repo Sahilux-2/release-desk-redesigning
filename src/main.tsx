@@ -12,6 +12,13 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 
+const statusOrder: Record<Status, number> = {
+  'Review pending': 0,
+  'Changes requested': 1,
+  Draft: 2,
+  Approved: 3,
+};
+
 function DateLabel({ date }: { date: string }) {
   return <time dateTime={date}>{dateFormatter.format(new Date(date))}</time>;
 }
@@ -43,11 +50,13 @@ function App() {
   const release = releases.find(({ id }) => route === `#/releases/${id}`);
   const isOverview = route === '' || route === '#/';
   const query = search.trim().toLowerCase();
-  const visibleReleases = releases.filter((item) => {
-    const matchesStatus = filter === '' || currentStatus(item, reviews) === filter;
-    const text = [item.title, item.id, item.owner, item.area, item.description].join(' ').toLowerCase();
-    return matchesStatus && text.includes(query);
-  });
+  const visibleReleases = releases
+    .filter((item) => {
+      const matchesStatus = filter === '' || currentStatus(item, reviews) === filter;
+      const text = [item.title, item.id, item.owner, item.area, item.description].join(' ').toLowerCase();
+      return matchesStatus && text.includes(query);
+    })
+    .sort((a, b) => statusOrder[currentStatus(a, reviews)] - statusOrder[currentStatus(b, reviews)]);
 
   useEffect(() => {
     document.title = release ? `${release.title} | Release Desk` : 'Release Desk';
