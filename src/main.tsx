@@ -199,10 +199,40 @@ function App() {
 function ReleaseDetail({ release }: { release: Release }) {
   const reviews = useReviews();
   const reviewHistory = reviews[release.id] ?? [];
+  const allComments = [...release.comments, ...reviewHistory];
   const [comment, setComment] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [commentsOpen, setCommentsOpen] = useState(false);
   const commentInput = useRef<HTMLTextAreaElement>(null);
+  const commentsTrigger = useRef<HTMLButtonElement>(null);
+  const closeDrawerButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!commentsOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeDrawerButton.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setCommentsOpen(false);
+        commentsTrigger.current?.focus();
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [commentsOpen]);
+
+  function closeComments() {
+    setCommentsOpen(false);
+    commentsTrigger.current?.focus();
+  }
 
   function submitReview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -225,31 +255,44 @@ function ReleaseDetail({ release }: { release: Release }) {
   }
 
   return (
-    <>
+    <div className="detail-view">
       <a className="back-link" href="#/" aria-label="Back to releases">
         <img src={chevronIcon} alt="" width={24} height={24} />
       </a>
       <header className="page-heading detail-heading">
-        <div className="row-badges">
-          <StatusBadge status={currentStatus(release, reviews)} />
-          <span className="badge priority" data-priority={release.priority}>{release.priority} priority</span>
+        <div className="detail-heading-main">
+          <div className="row-badges">
+            <StatusBadge status={currentStatus(release, reviews)} />
+            <span className="badge priority" data-priority={release.priority}>{release.priority} priority</span>
+          </div>
+          <h1 tabIndex={-1}>{release.title} ({release.id.replace('-', ' ')})</h1>
+          <p>{release.description}</p>
         </div>
-        <h1 tabIndex={-1}>{release.title} ({release.id.replace('-', ' ')})</h1>
-        <p>{release.description}</p>
+        <button
+          ref={commentsTrigger}
+          type="button"
+          className="comments-trigger"
+          aria-haspopup="dialog"
+          aria-expanded={commentsOpen}
+          aria-controls="comments-drawer"
+          onClick={() => setCommentsOpen(true)}
+        >
+          Comments ({allComments.length})
+        </button>
       </header>
-      <div className="detail-grid">
-        <div className="detail-column">
-          <section className="panel detail-panel">
-            <h2>Release context</h2>
-            <div className="detail-panel-body">
-              <p className="detail-context">{release.context}</p>
-              <dl className="details">
-                <div><dt>Owner</dt><dd>{release.owner}</dd></div>
-                <div><dt>Product area</dt><dd>{release.area}</dd></div>
-                <div><dt>Due date</dt><dd><DueDateLabel date={release.reviewDate} /></dd></div>
-              </dl>
-            </div>
-          </section>
+      <div className="detail-stack">
+        <section className="panel detail-panel">
+          <h2>Release context</h2>
+          <div className="detail-panel-body">
+            <p className="detail-context">{release.context}</p>
+            <dl className="details">
+              <div><dt>Owner</dt><dd>{release.owner}</dd></div>
+              <div><dt>Product area</dt><dd>{release.area}</dd></div>
+              <div><dt>Due date</dt><dd><DueDateLabel date={release.reviewDate} /></dd></div>
+            </dl>
+          </div>
+        </section>
+        {release.preview && release.preview.rows.length > 0 && (
           <section className="panel detail-panel">
             <h2>Proposed change preview</h2>
             <div className="detail-panel-body">
@@ -264,56 +307,87 @@ function ReleaseDetail({ release }: { release: Release }) {
               </figure>
             </div>
           </section>
-        </div>
-        <div className="detail-column">
-          <section className="panel detail-panel">
-            <h2>Review release</h2>
-            <div className="detail-panel-body">
-              <form className="review-form" onSubmit={submitReview}>
-                <label htmlFor="review-comment">Review comment</label>
-                <textarea
-                  id="review-comment"
-                  ref={commentInput}
-                  rows={4}
-                  maxLength={1000}
-                  value={comment}
-                  onChange={(event) => {
-                    setComment(event.target.value);
-                    if (event.target.value.trim()) setError('');
-                  }}
-                  aria-invalid={error ? true : undefined}
-                  aria-describedby={error ? 'comment-hint comment-error' : 'comment-hint'}
-                />
-                <p id="comment-hint">A comment is required when requesting changes.</p>
-                {error && <p id="comment-error" role="alert">{error}</p>}
-                <div className="review-buttons">
-                  <button className="approve" type="submit" value="Approved">Approve</button>
-                  <button className="changes" type="submit" value="Changes requested">Request changes</button>
-                </div>
-                <p className="notice" role="status">{notice}</p>
-              </form>
-            </div>
-          </section>
-          <section className="panel detail-panel">
-            <h2>Review comments</h2>
-            <div className="detail-panel-body">
-              <ol className="comments">
-                {[...release.comments, ...reviewHistory].map((entry, index) => (
-                  <li key={index}>
-                    <div className="comment-meta">
-                      <strong>{entry.author}</strong>
-                      <DueDateLabel date={entry.date} />
-                    </div>
-                    {entry.decision && <StatusBadge status={entry.decision} />}
-                    {entry.text && <p>{entry.text}</p>}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </section>
-        </div>
+        )}
+        <section className="panel detail-panel">
+          <h2>Review release</h2>
+          <div className="detail-panel-body">
+            <form className="review-form" onSubmit={submitReview}>
+              <label htmlFor="review-comment">Review comment</label>
+              <textarea
+                id="review-comment"
+                ref={commentInput}
+                rows={4}
+                maxLength={1000}
+                value={comment}
+                onChange={(event) => {
+                  setComment(event.target.value);
+                  if (event.target.value.trim()) setError('');
+                }}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? 'comment-hint comment-error' : 'comment-hint'}
+              />
+              <p id="comment-hint">A comment is required when requesting changes.</p>
+              {error && <p id="comment-error" role="alert">{error}</p>}
+              <div className="review-buttons">
+                <button className="approve" type="submit" value="Approved">Approve</button>
+                <button className="changes" type="submit" value="Changes requested">Request changes</button>
+              </div>
+              <p className="notice" role="status">{notice}</p>
+            </form>
+          </div>
+        </section>
       </div>
-    </>
+      {commentsOpen && (
+        <div className="drawer-backdrop" onClick={closeComments}>
+          <aside
+            id="comments-drawer"
+            className="drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="comments-drawer-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="drawer-header">
+              <h2 id="comments-drawer-title">Review comments ({allComments.length})</h2>
+              <button
+                ref={closeDrawerButton}
+                type="button"
+                className="drawer-close"
+                aria-label="Close comments"
+                onClick={closeComments}
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div className="drawer-body">
+              {allComments.length ? (
+                <ol className="comments">
+                  {allComments.map((entry, index) => (
+                    <li key={index}>
+                      <div className="comment-meta">
+                        <strong>{entry.author}</strong>
+                        <DueDateLabel date={entry.date} />
+                      </div>
+                      {entry.decision && <StatusBadge status={entry.decision} />}
+                      {entry.text && <p>{entry.text}</p>}
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="detail-context">No review comments yet.</p>
+              )}
+            </div>
+          </aside>
+        </div>
+      )}
+    </div>
   );
 }
 
