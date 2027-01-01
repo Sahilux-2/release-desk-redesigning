@@ -200,6 +200,9 @@ function ReleaseDetail({ release }: { release: Release }) {
   const reviews = useReviews();
   const reviewHistory = reviews[release.id] ?? [];
   const allComments = [...release.comments, ...reviewHistory];
+  const latestFirst = [...allComments].reverse();
+  const recentComments = latestFirst.slice(0, 2);
+  const hasMoreComments = allComments.length > 2;
   const [comment, setComment] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -268,17 +271,6 @@ function ReleaseDetail({ release }: { release: Release }) {
           <h1 tabIndex={-1}>{release.title} ({release.id.replace('-', ' ')})</h1>
           <p>{release.description}</p>
         </div>
-        <button
-          ref={commentsTrigger}
-          type="button"
-          className="comments-trigger"
-          aria-haspopup="dialog"
-          aria-expanded={commentsOpen}
-          aria-controls="comments-drawer"
-          onClick={() => setCommentsOpen(true)}
-        >
-          Comments ({allComments.length})
-        </button>
       </header>
       <div className="detail-stack">
         <section className="panel detail-panel">
@@ -336,6 +328,42 @@ function ReleaseDetail({ release }: { release: Release }) {
             </form>
           </div>
         </section>
+        <section className="panel detail-panel">
+          <div className="detail-panel-header">
+            <h2>Review comments</h2>
+            {hasMoreComments && (
+              <button
+                ref={commentsTrigger}
+                type="button"
+                className="comments-trigger"
+                aria-haspopup="dialog"
+                aria-expanded={commentsOpen}
+                aria-controls="comments-drawer"
+                onClick={() => setCommentsOpen(true)}
+              >
+                View all ({allComments.length})
+              </button>
+            )}
+          </div>
+          <div className="detail-panel-body">
+            {recentComments.length ? (
+              <ol className="comments">
+                {recentComments.map((entry, index) => (
+                  <li key={index}>
+                    <div className="comment-meta">
+                      <strong>{entry.author}</strong>
+                      <DueDateLabel date={entry.date} />
+                    </div>
+                    {entry.decision && <StatusBadge status={entry.decision} />}
+                    {entry.text && <p>{entry.text}</p>}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="detail-context">No review comments yet.</p>
+            )}
+          </div>
+        </section>
       </div>
       {commentsOpen && (
         <div className="drawer-backdrop" onClick={closeComments}>
@@ -367,9 +395,9 @@ function ReleaseDetail({ release }: { release: Release }) {
               </button>
             </div>
             <div className="drawer-body">
-              {allComments.length ? (
+              {latestFirst.length ? (
                 <ol className="comments">
-                  {allComments.map((entry, index) => (
+                  {latestFirst.map((entry, index) => (
                     <li key={index}>
                       <div className="comment-meta">
                         <strong>{entry.author}</strong>
