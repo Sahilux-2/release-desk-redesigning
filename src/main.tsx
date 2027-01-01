@@ -68,39 +68,49 @@ function App() {
     <>
       <header className="topbar">
         <a className="brand" href="#/">Release Desk</a>
-        <span className="workspace">Product workspace</span>
+        <button type="button" className="reset" onClick={resetDemo}>Reset demo data</button>
       </header>
       <div className="layout">
-        <aside className="sidebar">
-          <nav aria-label="Main">
-            <a href="#/" aria-current={isOverview ? 'page' : undefined}>Releases</a>
-          </nav>
-          <button type="button" className="reset" onClick={resetDemo}>Reset demo data</button>
-        </aside>
         <main ref={main} className="main">
           <p className="reset-notice" role="status">{resetNotice}</p>
           {isOverview && (
             <>
-              <div className="panel page-heading">
+              <div className="page-heading overview-heading">
                 <h1 tabIndex={-1}>Release overview</h1>
                 <p>Track upcoming product changes and review decisions.</p>
               </div>
-              <section className="summary" aria-label="Release counts">
-                <div className="panel stat">
+              <section className="summary" role="group" aria-label="Filter releases by status">
+                <button
+                  type="button"
+                  className="panel stat"
+                  data-status="All"
+                  aria-pressed={filter === ''}
+                  onClick={() => setFilter('')}
+                >
                   <span>Total releases</span>
                   <strong>{releases.length}</strong>
-                </div>
-                {statuses.map((status) => (
-                  <div className="panel stat" key={status}>
-                    <span>{status}</span>
-                    <strong>{releases.filter((item) => currentStatus(item, reviews) === status).length}</strong>
-                  </div>
-                ))}
+                </button>
+                {statuses.map((status) => {
+                  const active = filter === status;
+                  return (
+                    <button
+                      type="button"
+                      className="panel stat"
+                      key={status}
+                      data-status={status}
+                      aria-pressed={active}
+                      onClick={() => setFilter(active ? '' : status)}
+                    >
+                      <span>{status}</span>
+                      <strong>{releases.filter((item) => currentStatus(item, reviews) === status).length}</strong>
+                    </button>
+                  );
+                })}
               </section>
               <section className="panel list-panel" aria-label="Releases">
                 <div className="filters">
                   <div className="search-bar">
-                    <img src={searchIcon} alt="" width={24} height={24} className="search-icon" />
+                    <img src={searchIcon} alt="" width={24} height={14} className="search-icon" />
                     <input
                       type="search"
                       aria-label="Search releases"
@@ -109,23 +119,6 @@ function App() {
                       onChange={(event) => setSearch(event.target.value)}
                     />
                   </div>
-                  <div className="filter-chips" role="group" aria-label="Filter by status">
-                    {statuses.map((status) => {
-                      const active = filter === status;
-                      return (
-                        <button
-                          key={status}
-                          type="button"
-                          className="filter-chip"
-                          data-status={status}
-                          aria-pressed={active}
-                          onClick={() => setFilter(active ? '' : status)}
-                        >
-                          {status}
-                        </button>
-                      );
-                    })}
-                  </div>
                 </div>
                 {visibleReleases.length ? (
                   <ul className="release-list">
@@ -133,7 +126,7 @@ function App() {
                       <li className="release-row" key={item.id}>
                         <a className="release-card" href={`#/releases/${item.id}`}>
                           <div>
-                            <span className="release-link">{item.title}</span>
+                            <span className="release-link">{item.title} ({item.id})</span>
                             <p className="description">{item.description}</p>
                             <div className="row-meta">
                               <span>{item.owner}</span>
