@@ -56,3 +56,11 @@ The app and its fictional data are provided for candidates to modify and deploy 
 - [ ] Why the side tab bar in the first place? Only 1 tab element is there. Doesn’t add any further value. Taking unnecessary space and attention of the user.
 - [ ] Why status filters when they are present upfront in form of big cards, why not make the user click them and filter out.
 
+## Identified problems (Release details screen)
+
+- [ ] Why a text beside bac chevron, it’s pretty obvious that it’s gonna go back to the overview.
+- [ ] Since the proposed change preview would be seen and reviewed/commented/approved. Shouldn’t the review release card be beside or below it?
+- [ ] There can be multiple back & forth comments, that could lead to a lot of scroll and unnecessary negative space to the left side of the viewport (in desktop).
+- [ ] The top card is taking the entire column viewport space, leading to extra negative space.
+- [ ] The different card heights is breaking the symmetry and making it look a bit cluttered.
+

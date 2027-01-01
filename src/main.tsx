@@ -5,6 +5,7 @@ import { releases, statuses } from './releases';
 import type { Decision, Release, Status } from './releases';
 import { currentStatus, recordReview, resetReviews, useReviews } from './reviews';
 import searchIcon from './assets/search.svg';
+import chevronIcon from './assets/chevron.svg';
 import './styles.css';
 
 const dueDateFormatter = new Intl.DateTimeFormat('en-GB', {
@@ -225,7 +226,9 @@ function ReleaseDetail({ release }: { release: Release }) {
 
   return (
     <>
-      <a className="back-link" href="#/">← Back to releases</a>
+      <a className="back-link" href="#/" aria-label="Back to releases">
+        <img src={chevronIcon} alt="" width={24} height={24} />
+      </a>
       <header className="page-heading detail-heading">
         <div className="row-badges">
           <StatusBadge status={currentStatus(release, reviews)} />

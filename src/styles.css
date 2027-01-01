@@ -315,14 +315,14 @@ button { cursor: pointer; }
 .empty { background: #ffffff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 24px 24px; }
 
 .back-link {
-  color: #344b69;
-  display: inline-block;
-  font-size: 12px;
-  font-weight: 700;
+  align-items: center;
+  border-radius: 8px;
+  display: inline-flex;
+  justify-content: center;
   margin-bottom: 16px;
   text-decoration: none;
 }
-.back-link:hover { color: #16263f; }
+.back-link img { display: block; height: 24px; width: 24px; }
 .detail-heading { padding: 0; }
 .detail-heading .row-badges { margin-bottom: 10px; }
 .detail-heading h1 { color: #16263f; line-height: normal; }
