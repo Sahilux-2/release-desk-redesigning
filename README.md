@@ -52,4 +52,7 @@ The app and its fictional data are provided for candidates to modify and deploy 
 - [ ] There can be Low Priority releases that need either review or changes.
 - [ ] So positioning of these releases in the dashboard needs to be taken care of accordingly.
 - [ ] Why not the approved release card text in green?
+- [ ] The product workspace text on nav bar is redundant, doesn’t add any value.
+- [ ] Why the side tab bar in the first place? Only 1 tab element is there. Doesn’t add any further value. Taking unnecessary space and attention of the user.
+- [ ] Why status filters when they are present upfront in form of big cards, why not make the user click them and filter out.
 
