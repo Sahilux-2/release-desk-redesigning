@@ -463,10 +463,10 @@ button { cursor: pointer; }
   padding: 12px 20px;
   transition: box-shadow 140ms ease;
 }
-.approve { box-shadow: 0px 0px 0px 1px #cde8d3; color: #008631; }
-.approve:hover { box-shadow: 0px 4px 7px 0px #05210f0d, 0px 0.8px 0.9px 0px #05210f33, 0px 0px 0px 2px #e3f2e8; }
-.changes { box-shadow: 0px 0px 0px 1px #f0deb7; color: #967000; }
-.changes:hover { box-shadow: 0px 4px 7px 0px #211a050d, 0px 0.8px 0.9px 0px #211a0533, 0px 0px 0px 2px #f2eee3; }
+.review-buttons .approve { background: rgba(205, 232, 211, 0.5); box-shadow: 0px 0px 0px 1px #cde8d3; color: #008631; }
+.review-buttons .approve:hover { box-shadow: 0px 4px 7px 0px #05210f0d, 0px 0.8px 0.9px 0px #05210f33, 0px 0px 0px 2px #e3f2e8; }
+.review-buttons .changes { background: rgba(240, 222, 183, 0.5); box-shadow: 0px 0px 0px 1px #f0deb7; color: #967000; }
+.review-buttons .changes:hover { box-shadow: 0px 4px 7px 0px #211a050d, 0px 0.8px 0.9px 0px #211a0533, 0px 0px 0px 2px #f2eee3; }
 .notice:not(:empty), .reset-notice:not(:empty) {
   background: #ffffff;
   border: 1px solid var(--line);
