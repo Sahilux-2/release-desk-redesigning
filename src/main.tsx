@@ -57,6 +57,7 @@ function App() {
   const [filter, setFilter] = useState('');
   const [resetNotice, setResetNotice] = useState('');
   const main = useRef<HTMLElement>(null);
+  const isInitialRender = useRef(true);
 
   const release = releases.find(({ id }) => route === `#/releases/${id}`);
   const isOverview = route === '' || route === '#/';
@@ -74,7 +75,11 @@ function App() {
   useEffect(() => {
     document.title = release ? `${release.title} | Release Desk` : 'Release Desk';
     window.scrollTo(0, 0);
-    if (route) main.current?.querySelector('h1')?.focus({ preventScroll: true });
+    if (isInitialRender.current) {
+      isInitialRender.current = false;
+      return;
+    }
+    main.current?.querySelector('h1')?.focus({ preventScroll: true });
   }, [route, release]);
 
   function resetDemo() {
@@ -142,6 +147,23 @@ function App() {
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
                     />
+                    {search && (
+                      <button
+                        type="button"
+                        className="search-clear"
+                        aria-label="Clear search"
+                        onClick={() => setSearch('')}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                          <path
+                            d="M3 3L11 11M11 3L3 11"
+                            stroke="currentColor"
+                            strokeWidth="1.75"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                      </button>
+                    )}
                   </div>
                 </div>
                 {visibleReleases.length ? (
